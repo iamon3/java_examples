@@ -1,13 +1,11 @@
 package com.freeorg.java21.basics.streams;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static java.util.stream.Collectors.toSet;
-import static java.util.stream.Collectors.toUnmodifiableList;
 
 public class Day8MapFilterCollect {
     public static void main(String[] args) {
@@ -166,5 +164,46 @@ public class Day8MapFilterCollect {
                 // Never rely on peek to mutate external state or perform "real" work.
                 .peek(square -> System.out.println(square))
                 .collect(Collectors.toList());
+    }
+
+    class Transaction {
+        String uid;
+        String status;
+        BigDecimal amount;
+
+        public String getUserId() {
+            return uid;
+        }
+
+        public BigDecimal getAmount(){
+            return amount;
+        }
+    }
+
+    // For each userfind  SUCCESS transactions, find sum of amount, and return Map sorted by amount in descending amounts
+
+    Map<String, BigDecimal> getTotalTransactionAmountPerUser(
+            List<Transaction> transactions) {
+
+        return transactions.stream()
+                .filter(t -> "SUCCESS".equals(t.status))
+                .collect(Collectors.groupingBy(
+                        Transaction::getUserId,
+                        Collectors.reducing(
+                                BigDecimal.ZERO,
+                                Transaction::getAmount,
+                                (amount1, amount2) -> amount1.add(amount2)
+                        )
+                ))
+                .entrySet()
+                .stream()
+                .sorted(Map.Entry.<String, BigDecimal>comparingByValue()
+                        .reversed())
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        (v1, v2) -> v1,
+                        LinkedHashMap::new
+                ));
     }
 }
